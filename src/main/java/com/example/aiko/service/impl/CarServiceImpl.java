@@ -1,4 +1,6 @@
 package com.example.aiko.service.impl;
+import com.example.aiko.dto.CarDto;
+import com.example.aiko.mapper.CarMapper;
 import com.example.aiko.model.Car;
 import com.example.aiko.repository.CarRepository;
 import com.example.aiko.service.CarService;
@@ -13,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -23,31 +26,32 @@ import java.util.List;
 @Slf4j
 public class CarServiceImpl implements CarService {
     private final CarRepository carRepository;
+    private final CarMapper carMapper;
     @PersistenceContext
     private EntityManager entityManager;
     @Override
-    public List<Car> getAllCars() {
-        return carRepository.findAll();
+    public List<CarDto> getAllCars() {
+        return carMapper.toDtoList(carRepository.findAll(Sort.by(Sort.Direction.ASC, "id")));
     }
 
     @Override
-    public List<Car> findCarsBySearch(String word) {
-        return carRepository.findCarsByWord(word);
+    public List<CarDto> findCarsBySearch(String word) {
+        return carMapper.toDtoList(carRepository.findCarsByWord(word));
     }
 
     @Override
-    public Car getCar(int id) {
-        return carRepository.findById(id).get();
+    public CarDto getCar(int id) {
+        return carMapper.toDto(carRepository.findById(id).get());
     }
 
     @Override
-    public void updateCar(Car car) {
-        carRepository.save(car);
+    public void updateCar(CarDto carDto) {
+        carRepository.save(carMapper.toModel(carDto));
     }
 
     @Override
-    public void addCar(Car car) {
-        carRepository.save(car);
+    public void addCar(CarDto carDto) {
+        carRepository.save(carMapper.toModel(carDto));
     }
 
     @Override

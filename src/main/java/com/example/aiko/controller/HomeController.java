@@ -1,5 +1,7 @@
 package com.example.aiko.controller;
 
+import com.example.aiko.dto.CarDto;
+import com.example.aiko.mapper.CarMapper;
 import com.example.aiko.model.Car;
 import com.example.aiko.repository.CarOwnerRepository;
 import com.example.aiko.repository.CarRepository;
@@ -25,6 +27,7 @@ public class HomeController {
     private final CarService carService;
     private final CityService cityService;
     private final CityRepository cityRepository;
+    private final CarMapper carMapper;
     @GetMapping
     public String getHomePage(Model model){
         model.addAttribute("cars", carService.getAllCars());
@@ -45,19 +48,19 @@ public class HomeController {
                 : cityRepository.findAllById(cityIds);
 
         car.setCities(selectedCities);
-        carService.addCar(car);
+        carService.addCar(carMapper.toDto(car));
 
         return "redirect:/";
     }
     @GetMapping("/add-page")
     public String addCarPage(Model model) {
-        model.addAttribute("cities", cityService.getAllCities());
+        //model.addAttribute("cities", cityService.getAllCities());
         return "add-page";
     }
 
     @GetMapping(value = "/details/{id}")
     public String detailsPage(@PathVariable Integer id, Model model){
-        Car car = carService.getCar(id);
+        CarDto car = carService.getCar(id);
         List<City> cities = cityService.getAllCities();
         cities.removeAll(car.getCities());
         model.addAttribute("car", carService.getCar(id));
@@ -72,7 +75,7 @@ public class HomeController {
                 : cityRepository.findAllById(cityIds);
 
         car.setCities(selectedCities);
-        carService.updateCar(car);
+        carService.updateCar(carMapper.toDto(car));
 
         return "redirect:/";
     }
@@ -82,7 +85,7 @@ public class HomeController {
         carService.deleteCar(id);
         return "redirect:/";
     }
-    @PostMapping(value = "/delete-city")
+    /*@PostMapping(value = "/delete-city")
     public String deleteCity(@RequestParam int city_id, @RequestParam int car_id){
         Car car = carService.getCar(car_id);
         City city = cityService.getCity(city_id);
@@ -97,7 +100,7 @@ public class HomeController {
         car.getCities().add(city);
         carService.updateCar(car);
         return "redirect:/details-car/" + car_id;
-    }
+    }*/
     @GetMapping(value = "/year-color")
     public String getCarsByYearAndColor(Model model, @RequestParam(required = false) String color, @RequestParam(required = false) Integer year){
         model.addAttribute("cars", carService.findCarsByYearAndColor(year, color));

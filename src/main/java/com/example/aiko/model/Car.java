@@ -18,36 +18,28 @@ public class Car {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+    private static Integer idAdd = 4;
     private String model;
     private String color;
     private double engine;
     private int year;
     private String akpp;
     @ManyToMany
+    private List<City> cities;
     @JoinTable(
             name = "cars_cities",
             joinColumns = @JoinColumn(name = "car_id"),
             inverseJoinColumns = @JoinColumn(name = "cities_id")
     )
-    @Builder.Default
-    private List<City> cities = new ArrayList<>();
     @ManyToOne
-    private CarOwner carOwner;
-    /*static {
-        cars.add(Car.builder().id(1).model("BMW").color("black").engine(3.5).year(2025).akpp("AUTO").build());
-        cars.add(new Car(2, "TOYOTA", "white", 3, 2026, "AUTO"));
-        cars.add(new Car(3, "KIA", "black", 1.5, 2020, "AUTO"));
-    }
-
+    @JoinColumn(name = "id")
+    private City city;
+    @Getter
+    private static List<Car> cars = new ArrayList<>();
     public static void addCar(Car car) {
-        car.setId(idCar);
+        car.setId(idAdd);
+        idAdd++;
         cars.add(car);
-        idCar++;
-    }
-
-    public static Car getCarById(Integer id) {
-
-        return cars.stream().filter(c-> Objects.equals(c.getId(), id)).findFirst().orElseThrow();
     }
 
     public static void updateCar(Car car) {
@@ -59,12 +51,16 @@ public class Car {
                 carFromBase.setYear(car.getYear());
                 carFromBase.setEngine(car.getEngine());
                 carFromBase.setModel(car.getModel());
+                carFromBase.setCity(car.getCity());
             }
         }
 
     }
 
-    public static void deleteCar(int id) {
-        cars.removeIf(car -> Objects.equals(car.getId(), id));
+    public static void deleteCar(Integer id) {
+        cars.removeIf(st -> Objects.equals(st.getId(), id));
     }
-}*/}
+    public static Car getCarById(int id){
+        return cars.stream().filter(st -> st.getId()==id).findFirst().orElseThrow();
+    }
+}
