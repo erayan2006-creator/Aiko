@@ -24,7 +24,7 @@ public class CarRestController {
     private final CityService cityService;
     private final CarMapper carMapper;
 
-    @GetMapping(value = "/")
+    @GetMapping
     public List<CarDto> getAllCars(){
         return carService.getAllCars();
     }

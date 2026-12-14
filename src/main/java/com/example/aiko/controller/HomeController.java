@@ -54,7 +54,7 @@ public class HomeController {
     }
     @GetMapping("/add-page")
     public String addCarPage(Model model) {
-        //model.addAttribute("cities", cityService.getAllCities());
+        model.addAttribute("cities", cityService.getAllCities());
         return "add-page";
     }
 
