@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="main-maket.html">
+<body>
+<div layout:fragment="other">
+    <h1>ЭТА СТРАНИЦА ТОЛЬКО ДЛЯ АДМИНОВ!</h1>
+
+    <form action="/log-out" method="post">
+        <button class="btn btn-sm btn-danger">LOG OUT</button>
+    </form>
+</div>
+
+</body>
+</html>

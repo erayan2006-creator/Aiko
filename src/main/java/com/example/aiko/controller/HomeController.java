@@ -3,6 +3,7 @@ package com.example.aiko.controller;
 import com.example.aiko.dto.CarDto;
 import com.example.aiko.mapper.CarMapper;
 import com.example.aiko.model.Car;
+import com.example.aiko.model.CarOwner;
 import com.example.aiko.repository.CarOwnerRepository;
 import com.example.aiko.repository.CarRepository;
 import com.example.aiko.repository.CityRepository;
@@ -14,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -28,6 +30,39 @@ public class HomeController {
     private final CityService cityService;
     private final CityRepository cityRepository;
     private final CarMapper carMapper;
+    private final CarOwnerService carOwnerService;
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping(value = "/main")
+    public String mainPage(){
+        System.out.println(carOwnerService.getCurrentUser().getName() + "/" + carOwnerService.getCurrentUser().getEmail());
+        return "main";
+    }
+    @PreAuthorize("isAnonymous()")
+    @GetMapping(value = "/sign-in")
+    public String signIn(){
+        return "sign-in";
+    }
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping(value = "/admin")
+    public String getAdminPage(){
+        return "admin-page";
+    }
+
+    @GetMapping(value = "/forbidden")
+    public String forbiddenPage(){
+        return "forbidden";
+    }
+    @PreAuthorize("isAnonymous()")
+    @GetMapping(value = "/register-page")
+    public String registerPage(){
+        return "register-page";
+    }
+    @PreAuthorize("isAnonymous()")
+    @PostMapping(value = "/register")
+    public String registerCarOwner(CarOwner carOwner, @RequestParam String rePassword){
+        carOwnerService.addCarOwner(carOwner, rePassword);
+        return "redirect:/sign-in";
+    }
     @GetMapping
     public String getHomePage(Model model){
         model.addAttribute("cars", carService.getAllCars());
